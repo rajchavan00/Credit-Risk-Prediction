@@ -1,6 +1,6 @@
 # Credit Risk Prediction
 
-[Open the notebook](File.ipynb) · [View the dataset](german_credit_data.csv)
+[Open the notebook](File.ipynb) · [View the dataset](german_credit_data.csv) · [Compare model errors](#results)
 
 **How much does a classifier improve on always predicting the most common label?** On the 105 held-out records, Random Forest and XGBoost each got 70 predictions right. A constant prediction of `good` got 59 right.
 
@@ -97,4 +97,4 @@ Running the notebook writes the fitted classifier to `best_model.pkl`, the targe
 
 ## License
 
-This project is for academic and educational purposes.
+See the [Apache License 2.0](LICENSE). The classifier is an educational experiment. Its test results cover only complete records and do not establish suitability for lending decisions.
