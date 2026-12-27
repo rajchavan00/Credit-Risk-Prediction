@@ -1,10 +1,8 @@
 # Credit Risk Prediction
 
-A machine learning project that predicts whether a loan applicant is a **good** or **bad** credit risk using the classic German Credit dataset. The pipeline covers exploratory data analysis, data cleaning, categorical encoding, and training/comparison of four classification algorithms, with the best model serialized for reuse.
+[Open the notebook](File.ipynb) · [View the dataset](german_credit_data.csv)
 
-## Overview
-
-Financial institutions need to assess loan applicants quickly and consistently. This project builds a supervised classification pipeline that takes applicant attributes (age, job, housing, account balances, credit amount, loan duration, and purpose) and predicts credit risk (`good` / `bad`).
+**How much does a classifier improve on always predicting the most common label?** On the 105 held-out records, Random Forest and XGBoost each got 70 predictions right. A constant prediction of `good` got 59 right.
 
 ## Dataset
 
@@ -16,20 +14,16 @@ Financial institutions need to assess loan applicants quickly and consistently. 
   - `Credit amount`, `Duration` (numeric)
 - Rows with missing values (mostly in `Saving accounts` and `Checking account`) are dropped, leaving **522 records** for modeling.
 
-## Project Structure
+### What changed during cleaning?
 
-```
-.
-├── File.ipynb                          # Main notebook: EDA, preprocessing, modeling
-├── german_credit_data.csv              # Source dataset
-├── Sex_label_encoder.pkl               # Saved LabelEncoder for "Sex"
-├── Housing_label_encoder.pkl           # Saved LabelEncoder for "Housing"
-├── Saving accounts_label_encoder.pkl   # Saved LabelEncoder for "Saving accounts"
-├── Checking account_label_encoder.pkl  # Saved LabelEncoder for "Checking account"
-├── Purpose_label_encoder.pkl           # Saved LabelEncoder for "Purpose"
-├── target_label_encoder.pkl            # Saved LabelEncoder for "Risk" (target)
-└── best_model.pkl                      # Best-performing trained model (generated on run)
-```
+| Records | Good | Bad | Share labelled bad |
+| --- | ---: | ---: | ---: |
+| Original | 700 | 300 | 30.0% |
+| Complete rows | 291 | 231 | 44.3% |
+| Training set | 232 | 185 | 44.4% |
+| Test set | 59 | 46 | 43.8% |
+
+Dropping incomplete rows changed the class balance. The reported scores describe the remaining sample. Comparing this approach with imputation fitted on the training set would help quantify the effect of the missing data.
 
 ## Methodology
 
@@ -56,14 +50,19 @@ Financial institutions need to assess loan applicants quickly and consistently. 
 
 ## Results
 
-| Model          | Test Accuracy |
-|----------------|---------------|
-| Decision Tree  | 0.60          |
-| Random Forest  | 0.67          |
-| Extra Trees    | 0.61          |
-| XGBoost        | *(run locally — see note below)* |
+The [saved notebook output](File.ipynb) reports these scores for a single stratified split with random seed 42. The baseline uses the most common training label.
 
-> Random Forest was the top performer among the models tested. Results will vary slightly depending on environment and library versions.
+| Classifier | Correct out of 105 | Accuracy | Recall for `bad` |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 59 | 56.2% | 0% |
+| Decision Tree | 63 | 60.0% | 63% |
+| Extra Trees | 64 | 61.0% | 57% |
+| Random Forest | 70 | 66.7% | 59% |
+| XGBoost | 70 | 66.7% | 61% |
+
+**The tie hides a difference.** XGBoost identified 28 of the 46 cases labelled `bad`. Random Forest identified 27. The decision tree caught 29 but made more errors overall. The notebook saves Random Forest. A one-case difference on this split is too small to establish a consistent advantage.
+
+This is an educational comparison. The test set also informed model selection, so a fresh evaluation would be needed to estimate performance after selection.
 
 ## Tech Stack
 
@@ -79,7 +78,7 @@ Financial institutions need to assess loan applicants quickly and consistently. 
 ### Prerequisites
 
 ```bash
-pip install pandas numpy scikit-learn xgboost matplotlib seaborn joblib
+python -m pip install jupyterlab pandas numpy scikit-learn xgboost matplotlib seaborn joblib
 ```
 
 ### Running the project
@@ -92,28 +91,9 @@ pip install pandas numpy scikit-learn xgboost matplotlib seaborn joblib
    - Train and compare all four models
    - Save the best-performing model as `best_model.pkl`
 
-### Using the saved model
+### Generated files
 
-```python
-import joblib
-import pandas as pd
-
-model = joblib.load("best_model.pkl")
-le_target = joblib.load("target_label_encoder.pkl")
-
-# Re-apply the same encoders used during training to any new categorical input
-sex_encoder = joblib.load("Sex_label_encoder.pkl")
-housing_encoder = joblib.load("Housing_label_encoder.pkl")
-# ...etc for "Saving accounts", "Checking account", "Purpose"
-
-prediction = model.predict(X_new)
-print(le_target.inverse_transform(prediction))
-```
-
-## Note on XGBoost
-
-The XGBoost cell is included in the notebook but requires the `xgboost` package installed locally to run. All other models (Decision Tree, Random Forest, Extra Trees) are fully tested and verified end-to-end.
-
+Running the notebook writes the fitted classifier to `best_model.pkl`, the target encoder to `target_label_encoder.pkl` and a separate encoder for each categorical input. Reuse the same encoders and column order when scoring new examples.
 
 ## License
 
