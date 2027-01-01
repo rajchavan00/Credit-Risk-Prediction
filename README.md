@@ -4,6 +4,14 @@
 
 **How much does a classifier improve on always predicting the most common label?** On the 105 held-out records, Random Forest and XGBoost each got 70 predictions right. A constant prediction of `good` got 59 right.
 
+
+## Project brief
+
+- **Objective** — Compare four tree-based models on the German Credit Data sample.
+- **Why it matters** — Two models can tie on accuracy and still differ in which risky cases they catch.
+- **Approach** — Check the class balance before and after dropping incomplete rows, then compare recall against a majority baseline.
+- **End goal** — Explain how data cleaning and the choice of metric affect conclusions on this sample.
+
 ## Dataset
 
 - **Source:** German Credit Data (1,000 records, 11 columns)
